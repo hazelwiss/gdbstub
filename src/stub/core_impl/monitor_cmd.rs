@@ -2,7 +2,7 @@ use super::prelude::*;
 use crate::protocol::commands::ext::MonitorCmd;
 use crate::protocol::ConsoleOutput;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_monitor_cmd(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

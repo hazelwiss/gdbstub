@@ -214,10 +214,16 @@ mod private {
 
 /// A marker trait implemented by [`SingleThreadStopReason`] and
 /// [`MultiThreadStopReason`].
-pub trait IntoStopReason<T: Target>:
+pub trait IntoStopReason<T: Target + ?Sized>:
     private::Sealed + Into<MultiThreadStopReason<<<T as Target>::Arch as Arch>::Usize>>
 {
 }
 
-impl<T: Target> IntoStopReason<T> for SingleThreadStopReason<<<T as Target>::Arch as Arch>::Usize> {}
-impl<T: Target> IntoStopReason<T> for MultiThreadStopReason<<<T as Target>::Arch as Arch>::Usize> {}
+impl<T: Target + ?Sized> IntoStopReason<T>
+    for SingleThreadStopReason<<<T as Target>::Arch as Arch>::Usize>
+{
+}
+impl<T: Target + ?Sized> IntoStopReason<T>
+    for MultiThreadStopReason<<<T as Target>::Arch as Arch>::Usize>
+{
+}

@@ -4,7 +4,7 @@ use crate::protocol::commands::ext::HostIo;
 use crate::target::ext::host_io::HostIoError;
 use crate::target::ext::host_io::HostIoStat;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_host_io(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

@@ -5,7 +5,7 @@ use crate::protocol::SpecificThreadId;
 use crate::target::ext::base::BaseOps;
 use crate::SINGLE_THREAD_TID;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_extended_mode(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

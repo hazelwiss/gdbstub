@@ -4,7 +4,7 @@ use crate::protocol::commands::_QCatchSyscalls::QCatchSyscalls;
 use crate::protocol::commands::ext::CatchSyscalls;
 use crate::target::ext::catch_syscalls::SyscallNumbers;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_catch_syscalls(
         &mut self,
         _res: &mut ResponseWriter<'_, C>,

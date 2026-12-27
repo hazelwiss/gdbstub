@@ -79,7 +79,7 @@ macro_rules! commands {
 
         impl<'a> Command<'a> {
             pub fn from_packet(
-                target: &mut impl Target,
+                target: &mut (impl Target + ?Sized),
                 mut buf: PacketBuf<'a>
             ) -> Option<Command<'a>> {
                 // HACK: this locally-scoped trait enables using identifiers
@@ -99,7 +99,7 @@ macro_rules! commands {
                     fn support_thread_extra_info(&mut self) -> Option<()>;
                 }
 
-                impl<T: Target> Hack for T {
+                impl<T: Target + ?Sized> Hack for T {
                     fn support_base(&mut self) -> Option<()> {
                         Some(())
                     }

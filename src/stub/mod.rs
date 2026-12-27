@@ -108,13 +108,13 @@ pub mod run_blocking {
 
 /// Debug a [`Target`] using the GDB Remote Serial Protocol over a given
 /// [`Connection`].
-pub struct GdbStub<'a, T: Target, C: Connection> {
+pub struct GdbStub<'a, T: Target + ?Sized, C: Connection> {
     conn: C,
     packet_buffer: ManagedSlice<'a, u8>,
     inner: core_impl::GdbStubImpl<T, C>,
 }
 
-impl<'a, T: Target, C: Connection> GdbStub<'a, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection> GdbStub<'a, T, C> {
     /// Create a [`GdbStubBuilder`] using the provided Connection.
     pub fn builder(conn: C) -> GdbStubBuilder<'a, T, C> {
         GdbStubBuilder::new(conn)

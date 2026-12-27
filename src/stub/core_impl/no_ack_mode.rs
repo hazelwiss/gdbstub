@@ -1,7 +1,7 @@
 use super::prelude::*;
 use crate::protocol::commands::ext::NoAckMode;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_no_ack_mode(
         &mut self,
         _res: &mut ResponseWriter<'_, C>,

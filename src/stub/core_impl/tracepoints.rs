@@ -43,7 +43,7 @@ impl<U: BeBytes> NewTracepoint<U> {
 
 impl<U: crate::internal::BeBytes + num_traits::Zero + PrimInt> NewTracepoint<U> {
     /// Write this as a qTfP/qTsP response
-    pub(crate) fn write<T: Target, C: Connection>(
+    pub(crate) fn write<T: Target + ?Sized, C: Connection>(
         &self,
         res: &mut ResponseWriter<'_, C>,
     ) -> Result<(), Error<T::Error, C::Error>> {
@@ -200,7 +200,7 @@ impl<'a, U: BeBytes> SourceTracepoint<'a, U> {
 }
 impl<U: crate::internal::BeBytes + num_traits::Zero + PrimInt> SourceTracepoint<'_, U> {
     /// Write this as a qTfP/qTsP response
-    pub(crate) fn write<T: Target, C: Connection>(
+    pub(crate) fn write<T: Target + ?Sized, C: Connection>(
         &self,
         res: &mut ResponseWriter<'_, C>,
     ) -> Result<(), Error<T::Error, C::Error>> {
@@ -232,7 +232,7 @@ impl<U: crate::internal::BeBytes + num_traits::Zero + PrimInt> SourceTracepoint<
 
 impl<U: crate::internal::BeBytes + num_traits::Zero + PrimInt> TracepointAction<'_, U> {
     /// Write this as a qTfP/qTsP response
-    pub(crate) fn write<T: Target, C: Connection>(
+    pub(crate) fn write<T: Target + ?Sized, C: Connection>(
         &self,
         tp: Tracepoint,
         addr: U,
@@ -318,7 +318,7 @@ impl ExperimentStatus<'_> {
 }
 
 impl ExperimentExplanation<'_> {
-    pub(crate) fn write<T: Target, C: Connection>(
+    pub(crate) fn write<T: Target + ?Sized, C: Connection>(
         &self,
         res: &mut ResponseWriter<'_, C>,
     ) -> Result<(), Error<T::Error, C::Error>> {
@@ -371,7 +371,7 @@ impl<'a, U: crate::internal::BeBytes> From<FrameRequest<&'a mut [u8]>> for Optio
     }
 }
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_tracepoints(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

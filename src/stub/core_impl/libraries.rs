@@ -2,7 +2,7 @@ use super::prelude::*;
 use crate::protocol::commands::ext::Libraries;
 use crate::protocol::commands::ext::LibrariesSvr4;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_libraries_svr4(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

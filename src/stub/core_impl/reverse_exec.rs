@@ -22,7 +22,7 @@ macro_rules! defn_ops {
             #[inline(always)]
             fn from_target<T>(target: &mut T) -> Option<$name<'_, T::Arch, T::Error>>
             where
-                T: Target,
+                T: Target + ?Sized,
             {
                 let ops = match target.base_ops().resume_ops()? {
                     ResumeOps::SingleThread(ops) => $name::SingleThread(ops.$f()?),
@@ -37,7 +37,7 @@ macro_rules! defn_ops {
 defn_ops!(ReverseContOps, ReverseContTrait, support_reverse_cont);
 defn_ops!(ReverseStepOps, ReverseStepTrait, support_reverse_step);
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_reverse_cont(
         &mut self,
         _res: &mut ResponseWriter<'_, C>,

@@ -4,7 +4,7 @@ use crate::arch::RegId;
 use crate::protocol::commands::ext::SingleRegisterAccess;
 use crate::target::ext::base::BaseOps;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     fn inner<Tid>(
         res: &mut ResponseWriter<'_, C>,
         ops: crate::target::ext::base::single_register_access::SingleRegisterAccessOps<'_, Tid, T>,

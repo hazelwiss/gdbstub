@@ -102,7 +102,7 @@ pub enum State {
     Disconnect(DisconnectReason),
 }
 
-pub(crate) struct GdbStubImpl<T: Target, C: Connection> {
+pub(crate) struct GdbStubImpl<T: Target + ?Sized, C: Connection + ?Sized> {
     _target: PhantomData<T>,
     _connection: PhantomData<C>,
 
@@ -118,7 +118,7 @@ pub enum HandlerStatus {
     Disconnect(DisconnectReason),
 }
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub fn new() -> GdbStubImpl<T, C> {
         GdbStubImpl {
             _target: PhantomData,

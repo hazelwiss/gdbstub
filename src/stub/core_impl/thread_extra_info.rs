@@ -2,7 +2,7 @@ use super::prelude::*;
 use crate::protocol::commands::ext::ThreadExtraInfo;
 use crate::target::ext::base::BaseOps;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_thread_extra_info(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

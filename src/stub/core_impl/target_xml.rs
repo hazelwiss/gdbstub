@@ -2,7 +2,7 @@ use super::prelude::*;
 use crate::arch::Arch;
 use crate::protocol::commands::ext::TargetXml;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_target_xml(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

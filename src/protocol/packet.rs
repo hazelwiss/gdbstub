@@ -151,7 +151,7 @@ impl<'a> PacketBuf<'a> {
 
 impl<'a> Packet<'a> {
     pub fn from_buf(
-        target: &mut impl Target,
+        target: &mut (impl Target + ?Sized),
         buf: &'a mut [u8],
     ) -> Result<Packet<'a>, PacketParseError> {
         // cannot have empty packet

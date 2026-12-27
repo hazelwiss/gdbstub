@@ -13,7 +13,7 @@ use crate::target::ext::base::ResumeOps;
 use crate::FAKE_PID;
 use crate::SINGLE_THREAD_TID;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     #[inline(always)]
     fn get_sane_any_tid(
         &mut self,
@@ -471,7 +471,7 @@ impl<T: Target, C: Connection> GdbStubImpl<T, C> {
 }
 
 // shared by both the 'm' and 'x' packet handlers
-pub(crate) fn read_addr_handler<C: Connection, T: Target>(
+pub(crate) fn read_addr_handler<C: Connection, T: Target + ?Sized>(
     mut write_res: impl FnMut(
         usize,
         &[u8],

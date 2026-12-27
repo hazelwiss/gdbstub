@@ -7,7 +7,7 @@ use crate::arch::lldb::RegisterInfo as LLDBRegisterInfo;
 use crate::arch::Arch;
 use crate::protocol::commands::ext::LldbRegisterInfo;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_lldb_register_info(
         &mut self,
         res: &mut ResponseWriter<'_, C>,

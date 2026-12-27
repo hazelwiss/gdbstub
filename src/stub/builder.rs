@@ -36,7 +36,7 @@ impl Display for GdbStubBuilderError {
 impl std::error::Error for GdbStubBuilderError {}
 
 /// Helper to construct and customize [`GdbStub`].
-pub struct GdbStubBuilder<'a, T: Target, C: Connection> {
+pub struct GdbStubBuilder<'a, T: Target + ?Sized, C: Connection> {
     conn: C,
     packet_buffer: Option<&'a mut [u8]>,
     packet_buffer_size: Option<usize>,
@@ -44,7 +44,7 @@ pub struct GdbStubBuilder<'a, T: Target, C: Connection> {
     _target: PhantomData<T>,
 }
 
-impl<'a, T: Target, C: Connection> GdbStubBuilder<'a, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection> GdbStubBuilder<'a, T, C> {
     /// Create a new `GdbStubBuilder` using the provided Connection.
     pub fn new(conn: C) -> GdbStubBuilder<'static, T, C> {
         GdbStubBuilder {

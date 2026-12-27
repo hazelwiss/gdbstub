@@ -8,7 +8,7 @@ enum CmdKind {
     Remove,
 }
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     #[inline(always)]
     fn handle_breakpoint_common(
         &mut self,

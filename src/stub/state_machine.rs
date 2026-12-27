@@ -52,7 +52,7 @@ use managed::ManagedSlice;
 /// State-machine interface to `GdbStub`.
 ///
 /// See the [module level documentation](self) for more details.
-pub enum GdbStubStateMachine<'a, T, C>
+pub enum GdbStubStateMachine<'a, T: ?Sized, C>
 where
     T: Target,
     C: Connection,
@@ -88,7 +88,7 @@ pub mod state {
 
     /// Typestate corresponding to the "Idle" state.
     #[non_exhaustive]
-    pub struct Idle<T: Target> {
+    pub struct Idle<T: Target + ?Sized> {
         pub(crate) deferred_ctrlc_stop_reason:
             Option<MultiThreadStopReason<<<T as Target>::Arch as Arch>::Usize>>,
     }
@@ -117,7 +117,7 @@ macro_rules! impl_from_inner {
             impl<'a, T, C> From<GdbStubStateMachineInner<'a, state::$state $($tt)*, T, C>>
                 for GdbStubStateMachine<'a, T, C>
             where
-                T: Target,
+                T: Target + ?Sized,
                 C: Connection,
             {
                 fn from(inner: GdbStubStateMachineInner<'a, state::$state $($tt)*, T, C>) -> Self {
@@ -136,7 +136,7 @@ impl_from_inner!(Disconnected);
 /// between states.
 trait Transition<'a, T, C>
 where
-    T: Target,
+    T: Target + ?Sized,
     C: Connection,
 {
     /// Transition between different state machine states
@@ -145,7 +145,7 @@ where
 
 impl<'a, S1, T, C> Transition<'a, T, C> for GdbStubStateMachineInner<'a, S1, T, C>
 where
-    T: Target,
+    T: Target + ?Sized,
     C: Connection,
 {
     #[inline(always)]
@@ -166,7 +166,7 @@ where
 // split off `GdbStubStateMachineInner`'s non state-dependant data into separate
 // struct for code bloat optimization (i.e: `transition` will generate better
 // code when the struct is cleaved this way).
-struct GdbStubStateMachineReallyInner<'a, T: Target, C: Connection> {
+struct GdbStubStateMachineReallyInner<'a, T: Target + ?Sized, C: Connection> {
     conn: C,
     packet_buffer: ManagedSlice<'a, u8>,
     recv_packet: RecvPacketStateMachine,
@@ -176,13 +176,13 @@ struct GdbStubStateMachineReallyInner<'a, T: Target, C: Connection> {
 /// Core state machine implementation that is parameterized by various
 /// [states](state). Can be converted back into the appropriate
 /// [`GdbStubStateMachine`] variant via [`Into::into`].
-pub struct GdbStubStateMachineInner<'a, S, T: Target, C: Connection> {
+pub struct GdbStubStateMachineInner<'a, S, T: Target + ?Sized, C: Connection> {
     i: GdbStubStateMachineReallyInner<'a, T, C>,
     state: S,
 }
 
 /// Methods which can be called regardless of the current state.
-impl<S, T: Target, C: Connection> GdbStubStateMachineInner<'_, S, T, C> {
+impl<S, T: Target + ?Sized, C: Connection> GdbStubStateMachineInner<'_, S, T, C> {
     /// Return a mutable reference to the underlying connection.
     pub fn borrow_conn(&mut self) -> &mut C {
         &mut self.i.conn
@@ -191,7 +191,7 @@ impl<S, T: Target, C: Connection> GdbStubStateMachineInner<'_, S, T, C> {
 
 /// Methods which can only be called from the [`GdbStubStateMachine::Idle`]
 /// state.
-impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::Idle<T>, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection> GdbStubStateMachineInner<'a, state::Idle<T>, T, C> {
     /// Internal entrypoint into the state machine.
     pub(crate) fn from_plain_gdbstub(
         stub: GdbStub<'a, T, C>,
@@ -252,7 +252,7 @@ impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::Idle<T>, 
 
 /// Methods which can only be called from the
 /// [`GdbStubStateMachine::Running`] state.
-impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::Running, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection> GdbStubStateMachineInner<'a, state::Running, T, C> {
     /// Report a target stop reason back to GDB.
     pub fn report_stop(
         self,
@@ -359,7 +359,9 @@ impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::Running, 
 
 /// Methods which can only be called from the
 /// [`GdbStubStateMachine::CtrlCInterrupt`] state.
-impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::CtrlCInterrupt, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection>
+    GdbStubStateMachineInner<'a, state::CtrlCInterrupt, T, C>
+{
     /// Acknowledge the Ctrl-C interrupt.
     ///
     /// Passing `None` as a stop reason will return the state machine to
@@ -409,7 +411,9 @@ impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::CtrlCInte
 
 /// Methods which can only be called from the
 /// [`GdbStubStateMachine::Disconnected`] state.
-impl<'a, T: Target, C: Connection> GdbStubStateMachineInner<'a, state::Disconnected, T, C> {
+impl<'a, T: Target + ?Sized, C: Connection>
+    GdbStubStateMachineInner<'a, state::Disconnected, T, C>
+{
     /// Inspect why the GDB client disconnected.
     pub fn get_reason(&self) -> DisconnectReason {
         self.state.reason

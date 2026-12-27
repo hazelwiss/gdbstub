@@ -2,7 +2,7 @@ use super::prelude::*;
 use crate::arch::Arch;
 use crate::protocol::commands::ext::FlashOperations;
 
-impl<T: Target, C: Connection> GdbStubImpl<T, C> {
+impl<T: Target + ?Sized, C: Connection> GdbStubImpl<T, C> {
     pub(crate) fn handle_flash_operations(
         &mut self,
         _res: &mut ResponseWriter<'_, C>,
